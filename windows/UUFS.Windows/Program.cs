@@ -120,6 +120,92 @@ internal sealed class MainForm : Form
         status.Text = $"{items.Items.Count} selected item(s). Nothing is uploaded.";
     }
 
+
+    private void RefreshUsbDrives()
+    {
+        drivePicker.Items.Clear();
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Removable))
+        {
+            try
+            {
+                var label = drive.IsReady ? drive.VolumeLabel : "Not ready";
+                var size = drive.IsReady ? $"{drive.TotalSize / (1024d * 1024 * 1024):0.##} GB" : "Size unavailable";
+                drivePicker.Items.Add(new UsbDriveChoice(drive.Name, label, size));
+            }
+            catch { /* A drive may be removed while the list is refreshed. */ }
+        }
+        if (drivePicker.Items.Count > 0) drivePicker.SelectedIndex = 0;
+        status.Text = drivePicker.Items.Count == 0
+            ? "No removable USB drives detected. Connect one and refresh."
+            : $"{drivePicker.Items.Count} removable drive(s) detected. Verify the selected drive carefully.";
+    }
+
+    private void FormatSelectedUsb()
+    {
+        if (drivePicker.SelectedItem is not UsbDriveChoice choice)
+        {
+            MessageBox.Show(this, "Connect a removable USB drive and refresh the drive list.", "UUFS");
+            return;
+        }
+
+        var root = choice.Root;
+        var driveLetter = root.Length >= 2 && root[1] == ':' ? root[..1] : "";
+        if (driveLetter.Length != 1 || !char.IsLetter(driveLetter[0]) ||
+            string.Equals(driveLetter + @":\", Environment.SystemDirectory[..2], StringComparison.OrdinalIgnoreCase))
+        {
+            MessageBox.Show(this, "This drive cannot be formatted by UUFS.", "UUFS");
+            return;
+        }
+
+        var fs = Microsoft.VisualBasic.Interaction.InputBox(
+            "Enter the file system exactly: exFAT, FAT32, or NTFS.",
+            "Choose file system", "exFAT").Trim();
+        if (!new[] { "exFAT", "FAT32", "NTFS" }.Contains(fs, StringComparer.OrdinalIgnoreCase))
+        {
+            MessageBox.Show(this, "No valid file system was selected. Choose exFAT, FAT32, or NTFS.", "UUFS");
+            return;
+        }
+        fs = fs.ToUpperInvariant() == "EXFAT" ? "exFAT" : fs.ToUpperInvariant();
+
+        var warning = $"ALL DATA ON THIS DRIVE WILL BE PERMANENTLY ERASED.\n\nDrive: {root}\nName: {choice.Label}\nCapacity: {choice.Size}\nFile system: {fs}\n\nBack up and verify all important files before continuing.";
+        if (MessageBox.Show(this, warning, "Destructive operation — confirm drive", MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+
+        var typed = Microsoft.VisualBasic.Interaction.InputBox(
+            $"To confirm the exact target, type {driveLetter.ToUpperInvariant()}.",
+            "Final confirmation");
+        if (!string.Equals(typed.Trim(), driveLetter, StringComparison.OrdinalIgnoreCase)) return;
+
+        try
+        {
+            var script = $"$ErrorActionPreference='Stop'; Format-Volume -DriveLetter '{driveLetter}' -FileSystem '{fs}' -NewFileSystemLabel 'UUFS' -Force -Confirm:$false";
+            var start = new ProcessStartInfo
+            {
+                FileName = "powershell.exe",
+                Arguments = "-NoProfile -Command \"" + script + "\"",
+                UseShellExecute = true,
+                Verb = "runas",
+                WindowStyle = ProcessWindowStyle.Normal
+            };
+            Process.Start(start);
+            status.Text = $"Windows formatting was launched for {root}. Follow the administrator prompt and wait for completion.";
+            MessageBox.Show(this, "The Windows format operation was launched. Do not unplug the drive while it is working. Refresh the drive list after it finishes.", "UUFS");
+        }
+        catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            status.Text = "Formatting cancelled at the Windows administrator prompt.";
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "UUFS formatting error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    private sealed record UsbDriveChoice(string Root, string Label, string Size)
+    {
+        public override string ToString() => $"{Root}  •  {Label}  •  {Size}";
+    }
+
     private void CreateBackup()
     {
         if (selected.Count == 0) { MessageBox.Show(this, "Add files or a folder first."); return; }
