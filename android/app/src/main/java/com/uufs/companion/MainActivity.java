@@ -127,6 +127,10 @@ public class MainActivity extends ComponentActivity {
     }
 
     private void createBackup(Uri destination) {
+        if (isDestinationInsideSelection(destination)) {
+            status.setText("Choose a backup destination outside the selected source files/folder.");
+            return;
+        }
         status.setText("Creating backup… keep UUFS open.");
         worker.execute(() -> {
             try (OutputStream raw = getContentResolver().openOutputStream(destination);
@@ -143,6 +147,20 @@ public class MainActivity extends ComponentActivity {
                 runOnUiThread(() -> status.setText("Backup failed: " + e.getMessage()));
             }
         });
+    }
+
+    private boolean isDestinationInsideSelection(Uri destination) {
+        for (Uri source : selected) {
+            if (source.equals(destination)) return true;
+            try {
+                if (DocumentsContract.isTreeUri(source)) {
+                    String rootId = DocumentsContract.getTreeDocumentId(source);
+                    String targetId = DocumentsContract.getDocumentId(destination);
+                    if (targetId.equals(rootId) || targetId.startsWith(rootId + "/")) return true;
+                }
+            } catch (Exception ignored) { }
+        }
+        return false;
     }
 
     private DocumentFile documentFor(Uri uri) {
