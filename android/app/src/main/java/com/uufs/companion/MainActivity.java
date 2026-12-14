@@ -24,6 +24,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
@@ -130,9 +132,10 @@ public class MainActivity extends ComponentActivity {
             try (OutputStream raw = getContentResolver().openOutputStream(destination);
                  ZipOutputStream zip = new ZipOutputStream(raw)) {
                 if (raw == null) throw new IllegalStateException("Cannot open destination.");
+                Set<String> usedNames = new HashSet<>();
                 for (Uri uri : new ArrayList<>(selected)) {
                     DocumentFile doc = documentFor(uri);
-                    if (doc != null) addDocument(doc, safeName(doc.getName()), zip);
+                    if (doc != null) addDocument(doc, uniqueName(safeName(doc.getName()), usedNames), zip, usedNames);
                 }
                 zip.finish();
                 runOnUiThread(() -> status.setText("Backup ZIP created. Extract and verify it before deleting originals."));
@@ -148,13 +151,25 @@ public class MainActivity extends ComponentActivity {
                 : DocumentFile.fromSingleUri(this, uri);
     }
 
-    private void addDocument(DocumentFile doc, String path, ZipOutputStream zip) throws Exception {
+    private String uniqueName(String name, Set<String> used) {
+        String candidate = name;
+        int index = 2;
+        while (!used.add(candidate.toLowerCase(java.util.Locale.ROOT))) {
+            int dot = name.lastIndexOf('.');
+            String base = dot > 0 ? name.substring(0, dot) : name;
+            String ext = dot > 0 ? name.substring(dot) : "";
+            candidate = base + " (" + index++ + ")" + ext;
+        }
+        return candidate;
+    }
+
+    private void addDocument(DocumentFile doc, String path, ZipOutputStream zip, Set<String> usedNames) throws Exception {
         if (doc.isDirectory()) {
             String prefix = path.endsWith("/") ? path : path + "/";
             zip.putNextEntry(new ZipEntry(prefix));
             zip.closeEntry();
             DocumentFile[] children = doc.listFiles();
-            for (DocumentFile child : children) addDocument(child, prefix + safeName(child.getName()), zip);
+            for (DocumentFile child : children) addDocument(child, prefix + uniqueName(safeName(child.getName()), usedNames), zip, usedNames);
         } else if (doc.isFile()) {
             zip.putNextEntry(new ZipEntry(path));
             try (InputStream in = getContentResolver().openInputStream(doc.getUri())) {
