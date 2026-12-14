@@ -100,7 +100,7 @@ public class MainActivity extends ComponentActivity {
         pulse.start();
 
         TextView intro = new TextView(this);
-        intro.setText("USB FILE COMPANION\\nSelect files or a folder from your phone or an OTG drive. UUFS creates a local ZIP backup; your files are not uploaded.");
+        intro.setText("USB FILE COMPANION\nSelect files or a folder from your phone or an OTG drive. UUFS creates a local ZIP backup; your files are not uploaded.");
         intro.setTextColor(0xFFEAF2FA);
         intro.setTextSize(14);
         intro.setLineSpacing(dp(3), 1f);
