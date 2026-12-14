@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://uufs-formater.vercel.app/sitemap.xml
