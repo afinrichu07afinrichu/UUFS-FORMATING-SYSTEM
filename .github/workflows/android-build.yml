@@ -1,4 +1,4 @@
-name: Android APK
+name: Android Build and Release
 on:
   workflow_dispatch:
   push:
@@ -11,6 +11,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      UUFS_KEYSTORE_BASE64: ${{ secrets.UUFS_KEYSTORE_BASE64 }}
+      UUFS_KEYSTORE_PASSWORD: ${{ secrets.UUFS_KEYSTORE_PASSWORD }}
+      UUFS_KEY_ALIAS: ${{ secrets.UUFS_KEY_ALIAS }}
+      UUFS_KEY_PASSWORD: ${{ secrets.UUFS_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -20,12 +25,35 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
+      - name: Build installable debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
+      - name: Upload debug APK (testing only)
+        uses: actions/upload-artifact@v4
         with:
           name: UUFS-Android-debug-APK
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Prepare owner signing key
+        if: ${{ env.UUFS_KEYSTORE_BASE64 != '' && env.UUFS_KEYSTORE_PASSWORD != '' && env.UUFS_KEY_ALIAS != '' && env.UUFS_KEY_PASSWORD != '' }}
+        run: |
+          echo "$UUFS_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/uufs-release.jks"
+          test -s "$RUNNER_TEMP/uufs-release.jks"
+      - name: Build signed release APK
+        if: ${{ env.UUFS_KEYSTORE_BASE64 != '' && env.UUFS_KEYSTORE_PASSWORD != '' && env.UUFS_KEY_ALIAS != '' && env.UUFS_KEY_PASSWORD != '' }}
+        working-directory: android
+        env:
+          UUFS_KEYSTORE_FILE: ${{ runner.temp }}/uufs-release.jks
+        run: gradle --no-daemon assembleRelease
+      - name: Upload signed release APK
+        if: ${{ env.UUFS_KEYSTORE_BASE64 != '' && env.UUFS_KEYSTORE_PASSWORD != '' && env.UUFS_KEY_ALIAS != '' && env.UUFS_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: UUFS-Android-release-signed
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Explain release signing requirement
+        if: ${{ env.UUFS_KEYSTORE_BASE64 == '' || env.UUFS_KEYSTORE_PASSWORD == '' || env.UUFS_KEY_ALIAS == '' || env.UUFS_KEY_PASSWORD == '' }}
+        run: echo "Debug APK built. A signed production APK requires the owner's private signing keystore and GitHub Actions secrets."
