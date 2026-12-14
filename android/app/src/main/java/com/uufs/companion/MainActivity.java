@@ -1,6 +1,9 @@
 package com.uufs.companion;
 
 import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.animation.ObjectAnimator;
 import android.content.Intent;
 import android.provider.DocumentsContract;
 import android.net.Uri;
@@ -59,45 +62,90 @@ public class MainActivity extends ComponentActivity {
         buildUi();
     }
 
+    private int dp(float value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private GradientDrawable rounded(int[] colors, int radiusDp, int strokeColor) {
+        GradientDrawable shape = new GradientDrawable(GradientDrawable.Orientation.TL_BR, colors);
+        shape.setCornerRadius(dp(radiusDp));
+        if (strokeColor != 0) shape.setStroke(dp(1), strokeColor);
+        return shape;
+    }
+
     private void buildUi() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(28, 36, 28, 28);
-        root.setBackgroundColor(0xFF07111F);
+        root.setPadding(dp(22), dp(28), dp(22), dp(20));
+        root.setBackground(rounded(new int[]{0xFF07111F, 0xFF102A43, 0xFF07111F}, 0, 0));
+
+        TextView eyebrow = new TextView(this);
+        eyebrow.setText("NATIVE FILE COMPANION  •  ANDROID");
+        eyebrow.setTextColor(0xFF7DD3FC);
+        eyebrow.setTextSize(11);
+        eyebrow.setLetterSpacing(0.12f);
+        root.addView(eyebrow);
+
         TextView title = new TextView(this);
-        title.setText("UUFS  |  USB FILE COMPANION");
+        title.setText("UUFS");
         title.setTextColor(0xFF5EEAD4);
-        title.setTextSize(22);
-        title.setGravity(Gravity.CENTER_VERTICAL);
+        title.setTextSize(36);
+        title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        title.setPadding(0, dp(4), 0, 0);
         root.addView(title);
+        ObjectAnimator pulse = ObjectAnimator.ofFloat(title, View.ALPHA, 0.78f, 1f);
+        pulse.setDuration(1800);
+        pulse.setRepeatCount(ObjectAnimator.INFINITE);
+        pulse.setRepeatMode(ObjectAnimator.REVERSE);
+        pulse.start();
+
         TextView intro = new TextView(this);
-        intro.setText("Select files or a folder from your phone or an OTG drive. UUFS creates a ZIP copy; it does not upload your files.");
+        intro.setText("USB FILE COMPANION\\nSelect files or a folder from your phone or an OTG drive. UUFS creates a local ZIP backup; your files are not uploaded.");
         intro.setTextColor(0xFFEAF2FA);
-        intro.setTextSize(15);
-        intro.setPadding(0, 18, 0, 18);
-        root.addView(intro);
-        addButton(root, "Choose files", v -> filesPicker.launch(new String[]{"*/*"}));
-        addButton(root, "Choose folder / USB drive", v -> folderPicker.launch(null));
-        addButton(root, "Create backup ZIP", v -> {
+        intro.setTextSize(14);
+        intro.setLineSpacing(dp(3), 1f);
+        intro.setPadding(dp(16), dp(16), dp(16), dp(16));
+        intro.setBackground(rounded(new int[]{0xCC17334B, 0xCC10263B}, 18, 0x665EEAD4));
+        LinearLayout.LayoutParams introParams = new LinearLayout.LayoutParams(-1, -2);
+        introParams.setMargins(0, dp(14), 0, dp(16));
+        root.addView(intro, introParams);
+
+        addButton(root, "＋  Choose files", v -> filesPicker.launch(new String[]{"*/*"}));
+        addButton(root, "▣  Choose folder / USB drive", v -> folderPicker.launch(null));
+        addButton(root, "✦  Create backup ZIP", v -> {
             if (selected.isEmpty()) { toast("Select files or a folder first."); return; }
             savePicker.launch("UUFS-backup.zip");
         });
         addButton(root, "Clear selection", v -> { selected.clear(); keys.clear(); refresh(); });
+
+        LinearLayout infoCard = new LinearLayout(this);
+        infoCard.setOrientation(LinearLayout.VERTICAL);
+        infoCard.setPadding(dp(16), dp(12), dp(16), dp(12));
+        infoCard.setBackground(rounded(new int[]{0xDD10263B, 0xDD0B1B2C}, 16, 0x5538BDF8));
+        LinearLayout.LayoutParams infoParams = new LinearLayout.LayoutParams(-1, 0, 1);
+        infoParams.setMargins(0, dp(10), 0, dp(10));
+        root.addView(infoCard, infoParams);
+
         status = new TextView(this);
         status.setTextColor(0xFF5EEAD4);
-        status.setPadding(0, 18, 0, 8);
-        root.addView(status);
+        status.setTextSize(14);
+        status.setPadding(0, 0, 0, dp(10));
+        infoCard.addView(status);
+
         listing = new TextView(this);
         listing.setTextColor(0xFFCFDCE8);
         listing.setTextSize(13);
         ScrollView scroll = new ScrollView(this);
         scroll.addView(listing);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        infoCard.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
         TextView warning = new TextView(this);
-        warning.setText("Safety: formatting erases data and is not included in this release. USB support depends on OTG hardware, Android and the drive format. Verify a backup before relying on it.");
+        warning.setText("SAFETY NOTE  •  Formatting erases data and is not included. OTG compatibility depends on your phone, adapter, drive and Android permissions. Extract and verify backups before relying on them.");
         warning.setTextColor(0xFFFFD18A);
-        warning.setPadding(0, 16, 0, 0);
+        warning.setTextSize(11);
+        warning.setPadding(dp(4), dp(8), dp(4), 0);
         root.addView(warning);
+
         setContentView(root);
         refresh();
     }
@@ -106,8 +154,17 @@ public class MainActivity extends ComponentActivity {
         Button b = new Button(this);
         b.setText(text);
         b.setAllCaps(false);
+        b.setTextSize(14);
+        b.setTextColor(Color.WHITE);
+        b.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        b.setPadding(dp(14), dp(8), dp(14), dp(8));
+        b.setMinHeight(dp(50));
+        b.setBackground(rounded(new int[]{0xFF0E7490, 0xFF155E75}, 14, 0x665EEAD4));
+        b.setElevation(dp(3));
         b.setOnClickListener(action);
-        root.addView(b, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.setMargins(0, dp(4), 0, dp(4));
+        root.addView(b, params);
     }
 
     private void add(Uri uri) {
