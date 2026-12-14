@@ -12,6 +12,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.ComponentActivity;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.documentfile.provider.DocumentFile;
@@ -27,7 +28,7 @@ import java.util.concurrent.Executors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
-public class MainActivity extends Activity {
+public class MainActivity extends ComponentActivity {
     private final List<Uri> selected = new ArrayList<>();
     private final Set<String> keys = new HashSet<>();
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
