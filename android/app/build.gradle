@@ -1,3 +1,4 @@
+// Release signing is enabled only when the owner supplies all signing environment variables.
 plugins { id 'com.android.application' }
 
 def releaseStoreFile = System.getenv("UUFS_KEYSTORE_FILE")
