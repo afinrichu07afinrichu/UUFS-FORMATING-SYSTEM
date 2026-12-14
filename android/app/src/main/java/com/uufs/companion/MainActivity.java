@@ -2,6 +2,7 @@ package com.uufs.companion;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.provider.DocumentsContract;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -117,8 +118,7 @@ public class MainActivity extends ComponentActivity {
         status.setText(selected.size() + " selected item(s)");
         StringBuilder text = new StringBuilder();
         for (Uri uri : selected) {
-            DocumentFile doc = DocumentFile.fromSingleUri(this, uri);
-            if (doc == null) doc = DocumentFile.fromTreeUri(this, uri);
+            DocumentFile doc = documentFor(uri);
             text.append("• ").append(doc != null && doc.getName() != null ? doc.getName() : uri.toString()).append("\n");
         }
         listing.setText(text.length() == 0 ? "No files selected." : text.toString());
@@ -131,8 +131,7 @@ public class MainActivity extends ComponentActivity {
                  ZipOutputStream zip = new ZipOutputStream(raw)) {
                 if (raw == null) throw new IllegalStateException("Cannot open destination.");
                 for (Uri uri : new ArrayList<>(selected)) {
-                    DocumentFile doc = DocumentFile.fromTreeUri(this, uri);
-                    if (doc == null) doc = DocumentFile.fromSingleUri(this, uri);
+                    DocumentFile doc = documentFor(uri);
                     if (doc != null) addDocument(doc, safeName(doc.getName()), zip);
                 }
                 zip.finish();
@@ -141,6 +140,12 @@ public class MainActivity extends ComponentActivity {
                 runOnUiThread(() -> status.setText("Backup failed: " + e.getMessage()));
             }
         });
+    }
+
+    private DocumentFile documentFor(Uri uri) {
+        return DocumentsContract.isTreeUri(uri)
+                ? DocumentFile.fromTreeUri(this, uri)
+                : DocumentFile.fromSingleUri(this, uri);
     }
 
     private void addDocument(DocumentFile doc, String path, ZipOutputStream zip) throws Exception {
