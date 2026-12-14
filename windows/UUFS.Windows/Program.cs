@@ -151,7 +151,7 @@ internal sealed class MainForm : Form
         var root = choice.Root;
         var driveLetter = root.Length >= 2 && root[1] == ':' ? root[..1] : "";
         if (driveLetter.Length != 1 || !char.IsLetter(driveLetter[0]) ||
-            string.Equals(driveLetter + @":\", Environment.SystemDirectory[..2], StringComparison.OrdinalIgnoreCase))
+            string.Equals(driveLetter + ":", Environment.SystemDirectory[..2], StringComparison.OrdinalIgnoreCase))
         {
             MessageBox.Show(this, "This drive cannot be formatted by UUFS.", "UUFS");
             return;
