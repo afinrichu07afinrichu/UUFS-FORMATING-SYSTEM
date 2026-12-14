@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Diagnostics;
 
 namespace UUFS.Windows;
 
@@ -17,6 +18,7 @@ internal sealed class MainForm : Form
     private readonly ListBox items = new() { Dock = DockStyle.Fill, IntegralHeight = false };
     private readonly Label status = new() { Dock = DockStyle.Bottom, Height = 48, TextAlign = ContentAlignment.MiddleLeft };
     private readonly List<string> selected = new();
+    private readonly ComboBox drivePicker = new() { Width = 280, DropDownStyle = ComboBoxStyle.DropDownList };
 
     public MainForm()
     {
@@ -42,6 +44,10 @@ internal sealed class MainForm : Form
         AddButton(buttons, "＋  Add files", AddFiles);
         AddButton(buttons, "▣  Add folder / USB", AddFolder);
         AddButton(buttons, "✦  Create backup ZIP", CreateBackup);
+        AddButton(buttons, "↻  Refresh USB drives", RefreshUsbDrives);
+        AddButton(buttons, "⚠  Format selected USB", FormatSelectedUsb);
+        buttons.Controls.Add(drivePicker);
+        RefreshUsbDrives();
         AddButton(buttons, "Clear selection", () => { selected.Clear(); RefreshItems(); });
 
         items.BackColor = Color.FromArgb(13, 31, 48);
@@ -53,7 +59,7 @@ internal sealed class MainForm : Form
 
         var warning = new Label { Dock = DockStyle.Bottom, Height = 72, Padding = new Padding(12),
             ForeColor = Color.FromArgb(255, 209, 138), BackColor = Color.FromArgb(28, 35, 43),
-            Text = "SAFETY NOTE  •  Formatting is not included in this release. USB access depends on Windows, the drive and permissions. Extract and verify a backup before relying on it.",
+            Text = "SAFETY NOTE  •  Formatting permanently erases the selected removable drive. Back up and verify files first. Only Windows-detected removable drives are listed.",
             TextAlign = ContentAlignment.MiddleLeft };
         status.BackColor = Color.FromArgb(10, 25, 39);
         status.ForeColor = Color.FromArgb(94, 234, 212);
