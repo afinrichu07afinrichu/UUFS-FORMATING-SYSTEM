@@ -26,7 +26,9 @@ jobs:
         run: |
           node --check app.js
           node --check sw.js
-      - name: Test web ZIP backup generation\n        run: node --test tests/*.test.cjs\n      - name: Validate JSON configuration
+      - name: Test web ZIP backup generation
+        run: node --test tests/*.test.cjs
+      - name: Validate JSON configuration
         run: |
           node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
           node -e "JSON.parse(require('fs').readFileSync('vercel.json','utf8'))"
