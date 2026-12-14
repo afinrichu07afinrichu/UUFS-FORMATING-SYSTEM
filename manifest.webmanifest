@@ -1,1 +1,18 @@
-{"name":"UUFS — USB File Companion","short_name":"UUFS","description":"Local-first USB file browsing and backup companion.","start_url":"/","scope":"/","display":"standalone","background_color":"#07111f","theme_color":"#07111f","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "UUFS — USB File Companion",
+  "short_name": "UUFS",
+  "description": "Local-first USB file selection and ZIP backup companion.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
