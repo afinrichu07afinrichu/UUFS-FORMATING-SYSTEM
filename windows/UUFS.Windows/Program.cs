@@ -71,10 +71,25 @@ internal sealed class MainForm : Form
         try
         {
             using var archive = ZipFile.Open(dialog.FileName, ZipArchiveMode.Create);
+            var usedEntries = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            string UniqueEntry(string proposed)
+            {
+                var candidate = proposed;
+                var index = 2;
+                while (!usedEntries.Add(candidate))
+                {
+                    var directory = Path.GetDirectoryName(proposed)?.Replace('\\\\', '/');
+                    var name = Path.GetFileNameWithoutExtension(proposed);
+                    var extension = Path.GetExtension(proposed);
+                    var renamed = $"{name} ({index++}){extension}";
+                    candidate = string.IsNullOrEmpty(directory) ? renamed : $"{directory}/{renamed}";
+                }
+                return candidate;
+            }
             foreach (var source in selected.Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 if (File.Exists(source))
-                    archive.CreateEntryFromFile(source, Path.GetFileName(source), CompressionLevel.Optimal);
+                    archive.CreateEntryFromFile(source, UniqueEntry(Path.GetFileName(source)), CompressionLevel.Optimal);
                 else if (Directory.Exists(source))
                 {
                     var root = Path.GetFullPath(source);
@@ -82,7 +97,7 @@ internal sealed class MainForm : Form
                     foreach (var file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
                     {
                         var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-                        archive.CreateEntryFromFile(file, $"{rootName}/{relative}", CompressionLevel.Optimal);
+                        archive.CreateEntryFromFile(file, UniqueEntry($"{rootName}/{relative}"), CompressionLevel.Optimal);
                     }
                 }
             }
