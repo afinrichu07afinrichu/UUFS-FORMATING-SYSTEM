@@ -1,17 +1,31 @@
-# UUFS — Universal USB File System
+# UUFS — Universal USB File Companion
 
-UUFS is a local-first file companion for Android, Windows and the web. It helps users select files and folders and create ZIP backup copies.
+UUFS is a local-first file companion for Android, Windows and the web. This release lets users select files and folders and create ZIP backup copies.
 
 ## Project components
 
-- **Web/PWA:** https://uufs-formater.vercel.app (web ZIP backup limit: 512 MB per selection; native apps are intended for larger backups)
-- **Android:** native Android app in `android/`; uses Android's Storage Access Framework (SAF) so users explicitly choose files or folders, including supported OTG storage.
+- **Web/PWA:** https://uufs-formater.vercel.app — browser-based file selection and ZIP backup (512 MB per selection limit).
+- **Android:** native Android app in `android/`; uses Android's Storage Access Framework (SAF) for user-selected files and folders, including compatible OTG storage.
 - **Windows:** native WinForms desktop app in `windows/UUFS.Windows/`; selects files/folders and creates ZIP backups.
-- **Automated builds:** GitHub Actions workflows build an Android debug APK and a self-contained Windows x64 publish artifact when relevant source files change.
+
+## Current verified build and test status
+
+- Web/PWA production deployment is live. A browser smoke test passed page loading, sample-file selection, ZIP-download initiation, and clearing the selection. The ZIP bytes were not independently extracted and validated.
+- Android debug APK workflow completed successfully. This is a **debug build**, not a release-signed APK and not Play Store-ready.
+- Windows x64 self-contained publish workflow completed successfully.
+- These CI/build checks do not replace installation and real-device testing.
+
+### Latest build artifacts
+
+- [Android debug APK workflow](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49318223499) — artifact: `UUFS-Android-debug-APK`.
+- [Windows x64 workflow](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49318273984) — artifact: `UUFS-Windows-x64`.
+
+Download the relevant artifact from the **Artifacts** section on each GitHub Actions run page. Artifacts expire according to GitHub retention settings.
 
 ## Build locally
 
 ### Android
+
 Requirements: JDK 17, Android SDK (API 35), Gradle 8.9.
 
 ```sh
@@ -22,6 +36,7 @@ gradle assembleDebug
 APK output: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ### Windows
+
 Requirements: Windows and .NET 8 SDK.
 
 ```powershell
@@ -30,29 +45,22 @@ dotnet publish windows/UUFS.Windows/UUFS.Windows.csproj -c Release -r win-x64 --
 
 The Windows executable is in `publish/`.
 
-## Download CI builds
+## Important feature and compatibility limits
 
-Open the repository's **Actions** tab, select the latest successful **Android APK** or **Windows Desktop** run, and download its artifact.
+- This release provides file selection and ZIP backup only. It does **not** format USB drives, change partitions, repair filesystems, or provide data recovery.
+- A web browser/PWA cannot perform unrestricted raw USB formatting or partition operations.
+- Android OTG support depends on the phone, adapter, Android version, permissions, drive power and filesystem support.
+- Windows removable-drive access depends on Windows and the drive's condition and filesystem.
+- No single filesystem format is guaranteed to work on every phone and computer.
+- Before any future formatting feature, make a second backup, extract and verify important files, and require explicit confirmation. Formatting permanently erases data.
+- A successful ZIP download is not proof that the archive is valid. Extract and verify it before deleting originals.
 
-## Important safety and compatibility limits
+## Remaining release checks
 
-- This release provides file selection and ZIP backup only. The web backup is limited to 512 MB per selection to reduce browser memory failures. It does **not** format USB drives, change partitions, repair filesystems, or promise data recovery.
-- Android USB access depends on the phone, OTG adapter, Android version, device permissions, drive power requirements and filesystem support.
-- Windows removable-drive access depends on Windows and the drive's condition and format.
-- No filesystem format guarantees that every drive works on every phone or computer.
-- Before any future formatting feature, make a second backup, extract it, verify important files, and require a clear user confirmation. Formatting permanently erases data.
-- A successful ZIP creation is not proof that the archive is valid. Extract and verify it before deleting the original.
+1. Install and test the Android debug APK on the target phone.
+2. Test compatible USB/OTG drives on the actual Android phone.
+3. Run the Windows build on a real Windows PC and test with removable drives.
+4. Create a release-signed Android APK only after the owner creates and securely stores their own signing key; never share the keystore or passwords in chat.
+5. Confirm Google indexing in Search Console. Verification and sitemap availability do not guarantee that Google has indexed the site.
 
-## CI build artifacts
-
-Latest successful builds (14 December 2026):
-
-- [Android APK build run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206847806) — artifact: `UUFS-Android-debug-APK`.
-- [Windows x64 build run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206850938) — artifact: `UUFS-Windows-x64`.
-- [Web validation run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206961111) — JavaScript syntax, JSON files and sitemap XML passed.
-
-Artifacts are available from the GitHub Actions run page under **Artifacts** and expire according to GitHub's retention period.
-
-## Current release status
-
-The web PWA is deployed and its sample-selection/ZIP-download flow has been exercised in a live browser. Android APK and Windows x64 artifacts have both built successfully in CI. These are build validations, not proof of correct operation on every device: install and test on the target Android phone, Windows PC, and actual USB/OTG drives before relying on backups. This release does not format drives or change partitions and is not a validated USB formatter.
+**Release status:** Web deployment and CI builds are available, but UUFS is not yet a production-validated universal USB formatter.
