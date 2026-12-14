@@ -68,6 +68,24 @@ internal sealed class MainForm : Form
         if (selected.Count == 0) { MessageBox.Show(this, "Add files or a folder first."); return; }
         using var dialog = new SaveFileDialog { Filter = "ZIP archive (*.zip)|*.zip", FileName = "UUFS-backup.zip" };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
+        var destinationPath = Path.GetFullPath(dialog.FileName);
+        foreach (var source in selected)
+        {
+            if (File.Exists(source) && string.Equals(Path.GetFullPath(source), destinationPath, StringComparison.OrdinalIgnoreCase))
+            {
+                MessageBox.Show(this, "Choose a backup destination different from the selected source file.", "UUFS");
+                return;
+            }
+            if (Directory.Exists(source))
+            {
+                var root = Path.GetFullPath(source).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                if (destinationPath.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show(this, "Choose a backup destination outside the selected source folder.", "UUFS");
+                    return;
+                }
+            }
+        }
         try
         {
             using var archive = ZipFile.Open(dialog.FileName, ZipArchiveMode.Create);
