@@ -4,7 +4,7 @@ UUFS is a local-first file companion for Android, Windows and the web. It helps 
 
 ## Project components
 
-- **Web/PWA:** https://uufs-formater.vercel.app
+- **Web/PWA:** https://uufs-formater.vercel.app (web ZIP backup limit: 512 MB per selection; native apps are intended for larger backups)
 - **Android:** native Android app in `android/`; uses Android's Storage Access Framework (SAF) so users explicitly choose files or folders, including supported OTG storage.
 - **Windows:** native WinForms desktop app in `windows/UUFS.Windows/`; selects files/folders and creates ZIP backups.
 - **Automated builds:** GitHub Actions workflows build an Android debug APK and a self-contained Windows x64 publish artifact when relevant source files change.
@@ -36,7 +36,7 @@ Open the repository's **Actions** tab, select the latest successful **Android AP
 
 ## Important safety and compatibility limits
 
-- This release provides file selection and ZIP backup only. It does **not** format USB drives, change partitions, repair filesystems, or promise data recovery.
+- This release provides file selection and ZIP backup only. The web backup is limited to 512 MB per selection to reduce browser memory failures. It does **not** format USB drives, change partitions, repair filesystems, or promise data recovery.
 - Android USB access depends on the phone, OTG adapter, Android version, device permissions, drive power requirements and filesystem support.
 - Windows removable-drive access depends on Windows and the drive's condition and format.
 - No filesystem format guarantees that every drive works on every phone or computer.
