@@ -6,19 +6,19 @@ UUFS is a local-first file companion for Android, Windows and the web. This rele
 
 - **Web/PWA:** https://uufs-formater.vercel.app — browser-based file selection and ZIP backup (512 MB per selection limit).
 - **Android:** native Android app in `android/`; uses Android's Storage Access Framework (SAF) for user-selected files and folders, including compatible OTG storage.
-- **Windows:** native WinForms desktop app in `windows/UUFS.Windows/`; selects files/folders and creates ZIP backups.
+- **Windows:** native WinForms desktop app in `windows/UUFS.Windows/`; selects files/folders, creates ZIP backups, detects Windows removable drives, and offers guarded exFAT/FAT32/NTFS formatting with administrator elevation and typed drive-letter confirmation.
 
 ## Current verified build and test status
 
 - Web/PWA production deployment is live. A browser smoke test passed page loading, sample-file selection, ZIP-download initiation, and clearing the selection. The ZIP bytes were not independently extracted and validated.
 - Android debug APK workflow completed successfully. This is a **debug build**, not a release-signed APK and not Play Store-ready.
-- Windows x64 self-contained publish workflow completed successfully.
+- Windows x64 self-contained publish workflow completed successfully after adding the Windows USB formatting interface and guarded format operation (CI build passed; real USB formatting has not yet been device-tested).
 - These CI/build checks do not replace installation and real-device testing.
 
 ### Latest build artifacts
 
 - [Android debug APK workflow](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49318223499) — artifact: `UUFS-Android-debug-APK`.
-- [Windows x64 workflow](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49318273984) — artifact: `UUFS-Windows-x64`.
+- [Windows x64 workflow with formatting feature](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49326331183) — artifact: `UUFS-Windows-x64`.
 
 Download the relevant artifact from the **Artifacts** section on each GitHub Actions run page. Artifacts expire according to GitHub retention settings.
 
@@ -47,12 +47,12 @@ The Windows executable is in `publish/`.
 
 ## Important feature and compatibility limits
 
-- This release provides file selection and ZIP backup only. It does **not** format USB drives, change partitions, repair filesystems, or provide data recovery.
+- Windows desktop includes a guarded removable-drive format action for exFAT, FAT32, and NTFS. It lists drives detected by Windows as removable, shows the drive letter/name/capacity, requires a destructive-operation confirmation and typed drive-letter confirmation, then requests administrator elevation. This feature has passed a CI compile/publish build but has **not** yet been tested against physical USB drives.
+- Android does not expose a universal public API for third-party apps to format arbitrary USB/OTG drives. Android formatting must be completed through the phone's own supported system storage interface where available; direct app formatting is not included.
 - A web browser/PWA cannot perform unrestricted raw USB formatting or partition operations.
-- Android OTG support depends on the phone, adapter, Android version, permissions, drive power and filesystem support.
-- Windows removable-drive access depends on Windows and the drive's condition and filesystem.
-- No single filesystem format is guaranteed to work on every phone and computer.
-- Before any future formatting feature, make a second backup, extract and verify important files, and require explicit confirmation. Formatting permanently erases data.
+- OTG support depends on the phone, adapter, Android version, permissions, drive power and filesystem support.
+- No single filesystem format is guaranteed to work on every phone and computer. FAT32 may have volume/file-size limitations.
+- Formatting permanently erases data. Back up files, extract and verify the backup, and double-check the target drive before formatting.
 - A successful ZIP download is not proof that the archive is valid. Extract and verify it before deleting originals.
 
 ## Android release signing
@@ -75,4 +75,4 @@ Create and back up the signing keystore securely on a trusted device. Never comm
 5. Extract and verify ZIP backups on more than one device before relying on them.
 6. Confirm Google indexing in Search Console. Verification and sitemap availability do not guarantee that Google has indexed the site.
 
-**Release status:** Web deployment and CI builds are available. Android release signing is now supported through owner-managed secrets, but no signed production APK has been generated until those secrets are configured. Real-device validation is still required. UUFS is currently a file-selection and ZIP-backup companion, not a USB formatter.
+**Release status:** Web deployment and CI builds are available. Android release signing is now supported through owner-managed secrets, but no signed production APK has been generated until those secrets are configured. Real-device validation is still required. UUFS includes a guarded Windows removable-drive formatter. Android direct formatting and web/PWA formatting are not supported; real USB device validation remains required.
