@@ -78,7 +78,7 @@ internal sealed class MainForm : Form
                 var index = 2;
                 while (!usedEntries.Add(candidate))
                 {
-                    var directory = Path.GetDirectoryName(proposed)?.Replace('\\\\', '/');
+                    var directory = Path.GetDirectoryName(proposed)?.Replace('\\', '/');
                     var name = Path.GetFileNameWithoutExtension(proposed);
                     var extension = Path.GetExtension(proposed);
                     var renamed = $"{name} ({index++}){extension}";
