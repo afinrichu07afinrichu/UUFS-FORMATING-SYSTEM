@@ -43,6 +43,16 @@ Open the repository's **Actions** tab, select the latest successful **Android AP
 - Before any future formatting feature, make a second backup, extract it, verify important files, and require a clear user confirmation. Formatting permanently erases data.
 - A successful ZIP creation is not proof that the archive is valid. Extract and verify it before deleting the original.
 
+## CI build artifacts
+
+Latest successful builds (14 December 2026):
+
+- [Android APK build run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206847806) — artifact: `UUFS-Android-debug-APK`.
+- [Windows x64 build run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206850938) — artifact: `UUFS-Windows-x64`.
+- [Web validation run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206623178) — JavaScript syntax, JSON files and sitemap XML passed.
+
+Artifacts are available from the GitHub Actions run page under **Artifacts** and expire according to GitHub's retention period.
+
 ## Current release status
 
-The web PWA is deployed. Native source projects and CI build workflows are committed, but Android and Windows artifacts must first complete their GitHub Actions builds and then be tested on real devices. Do not treat this repository as a validated USB formatter.
+The web PWA is deployed and its sample-selection/ZIP-download flow has been exercised in a live browser. Android APK and Windows x64 artifacts have both built successfully in CI. These are build validations, not proof of correct operation on every device: install and test on the target Android phone, Windows PC, and actual USB/OTG drives before relying on backups. This release does not format drives or change partitions and is not a validated USB formatter.
