@@ -21,27 +21,78 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         Text = "UUFS — USB File Companion";
-        Width = 760; Height = 560; MinimumSize = new Size(560, 420);
+        Width = 900; Height = 680; MinimumSize = new Size(640, 500);
         BackColor = Color.FromArgb(7, 17, 31);
         ForeColor = Color.FromArgb(237, 245, 255);
-        var title = new Label { Text = "UUFS  |  UNIVERSAL USB FILE SYSTEM", Dock = DockStyle.Top, Height = 62,
-            Font = new Font("Segoe UI", 17, FontStyle.Bold), ForeColor = Color.FromArgb(94, 234, 212),
-            TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(18, 0, 0, 0) };
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 58, Padding = new Padding(12), WrapContents = true };
-        AddButton(buttons, "Add files", AddFiles);
-        AddButton(buttons, "Add folder / USB", AddFolder);
-        AddButton(buttons, "Create backup ZIP", CreateBackup);
-        AddButton(buttons, "Clear", () => { selected.Clear(); RefreshItems(); });
-        var warning = new Label { Dock = DockStyle.Bottom, Height = 68, Padding = new Padding(14),
-            ForeColor = Color.FromArgb(255, 209, 138), Text = "Safety: formatting is not included. Keep a second verified copy before any future format operation. USB access depends on Windows, the drive and permissions." };
-        Controls.Add(items); Controls.Add(warning); Controls.Add(status); Controls.Add(buttons); Controls.Add(title);
+        Font = new Font("Segoe UI", 10F);
+        Padding = new Padding(18);
+
+        var header = new Panel { Dock = DockStyle.Top, Height = 104, BackColor = Color.FromArgb(12, 35, 54), Padding = new Padding(18, 12, 18, 10) };
+        var title = new Label { Text = "UUFS", Dock = DockStyle.Top, Height = 48,
+            Font = new Font("Segoe UI", 27, FontStyle.Bold), ForeColor = Color.FromArgb(94, 234, 212),
+            TextAlign = ContentAlignment.MiddleLeft };
+        var subtitle = new Label { Text = "UNIVERSAL USB FILE COMPANION  •  LOCAL BACKUP WORKSPACE", Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 9, FontStyle.Bold), ForeColor = Color.FromArgb(125, 211, 252),
+            TextAlign = ContentAlignment.MiddleLeft };
+        header.Controls.Add(subtitle);
+        header.Controls.Add(title);
+
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 64, Padding = new Padding(8, 12, 8, 8),
+            WrapContents = true, BackColor = Color.FromArgb(7, 17, 31) };
+        AddButton(buttons, "＋  Add files", AddFiles);
+        AddButton(buttons, "▣  Add folder / USB", AddFolder);
+        AddButton(buttons, "✦  Create backup ZIP", CreateBackup);
+        AddButton(buttons, "Clear selection", () => { selected.Clear(); RefreshItems(); });
+
+        items.BackColor = Color.FromArgb(13, 31, 48);
+        items.ForeColor = Color.FromArgb(226, 239, 250);
+        items.BorderStyle = BorderStyle.FixedSingle;
+        items.Font = new Font("Segoe UI", 10F);
+        items.ItemHeight = 28;
+        items.IntegralHeight = false;
+
+        var warning = new Label { Dock = DockStyle.Bottom, Height = 72, Padding = new Padding(12),
+            ForeColor = Color.FromArgb(255, 209, 138), BackColor = Color.FromArgb(28, 35, 43),
+            Text = "SAFETY NOTE  •  Formatting is not included in this release. USB access depends on Windows, the drive and permissions. Extract and verify a backup before relying on it.",
+            TextAlign = ContentAlignment.MiddleLeft };
+        status.BackColor = Color.FromArgb(10, 25, 39);
+        status.ForeColor = Color.FromArgb(94, 234, 212);
+        status.Padding = new Padding(10, 0, 0, 0);
+        status.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+
+        Controls.Add(items);
+        Controls.Add(warning);
+        Controls.Add(status);
+        Controls.Add(buttons);
+        Controls.Add(header);
         status.Text = "Ready — files are processed locally on this PC.";
+
+        var glow = new System.Windows.Forms.Timer { Interval = 1400 };
+        var bright = false;
+        glow.Tick += (_, _) =>
+        {
+            bright = !bright;
+            title.ForeColor = bright ? Color.FromArgb(94, 234, 212) : Color.FromArgb(125, 211, 252);
+        };
+        glow.Start();
+        FormClosed += (_, _) => glow.Dispose();
     }
 
     private static void AddButton(Control parent, string text, Action action)
     {
-        var b = new Button { Text = text, AutoSize = true, Height = 34, Margin = new Padding(5) };
-        b.Click += (_, _) => action(); parent.Controls.Add(b);
+        var b = new Button
+        {
+            Text = text, AutoSize = true, Height = 40, MinimumSize = new Size(130, 40),
+            Margin = new Padding(5), FlatStyle = FlatStyle.Flat,
+            BackColor = Color.FromArgb(14, 116, 144), ForeColor = Color.White,
+            Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Cursor = Cursors.Hand,
+            Padding = new Padding(10, 4, 10, 4)
+        };
+        b.FlatAppearance.BorderColor = Color.FromArgb(94, 234, 212);
+        b.FlatAppearance.MouseOverBackColor = Color.FromArgb(21, 94, 117);
+        b.FlatAppearance.MouseDownBackColor = Color.FromArgb(8, 87, 107);
+        b.Click += (_, _) => action();
+        parent.Controls.Add(b);
     }
 
     private void AddFiles()
