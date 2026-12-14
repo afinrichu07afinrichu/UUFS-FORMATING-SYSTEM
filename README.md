@@ -55,12 +55,24 @@ The Windows executable is in `publish/`.
 - Before any future formatting feature, make a second backup, extract and verify important files, and require explicit confirmation. Formatting permanently erases data.
 - A successful ZIP download is not proof that the archive is valid. Extract and verify it before deleting originals.
 
+## Android release signing
+
+The Android workflow now always builds a debug APK for device testing. It also builds and uploads a **signed release APK** only when the project owner configures all four GitHub Actions repository secrets:
+
+- `UUFS_KEYSTORE_BASE64`: base64-encoded private Android signing keystore.
+- `UUFS_KEYSTORE_PASSWORD`: keystore password.
+- `UUFS_KEY_ALIAS`: signing key alias.
+- `UUFS_KEY_PASSWORD`: signing key password.
+
+Create and back up the signing keystore securely on a trusted device. Never commit it, upload it to the repository, or send the keystore/passwords in chat. Losing the key can prevent future updates from installing over the existing app. If these secrets are not configured, the workflow deliberately skips the signed release artifact and produces only the debug APK.
+
 ## Remaining release checks
 
-1. Install and test the Android debug APK on the target phone.
-2. Test compatible USB/OTG drives on the actual Android phone.
-3. Run the Windows build on a real Windows PC and test with removable drives.
-4. Create a release-signed Android APK only after the owner creates and securely stores their own signing key; never share the keystore or passwords in chat.
-5. Confirm Google indexing in Search Console. Verification and sitemap availability do not guarantee that Google has indexed the site.
+1. Configure the owner-controlled Android signing secrets securely; then run the Android workflow and verify that `UUFS-Android-release-signed` is produced.
+2. Install the signed APK on the target Android phone and test file selection, folder selection, large ZIP backups, cancellation, and failure handling.
+3. Test compatible USB/OTG drives on the actual Android phone.
+4. Run the Windows x64 build on a real Windows PC and test removable-drive access and backup extraction.
+5. Extract and verify ZIP backups on more than one device before relying on them.
+6. Confirm Google indexing in Search Console. Verification and sitemap availability do not guarantee that Google has indexed the site.
 
-**Release status:** Web deployment and CI builds are available, but UUFS is not yet a production-validated universal USB formatter.
+**Release status:** Web deployment and CI builds are available. Android release signing is now supported through owner-managed secrets, but no signed production APK has been generated until those secrets are configured. Real-device validation is still required. UUFS is currently a file-selection and ZIP-backup companion, not a USB formatter.
