@@ -49,7 +49,7 @@ Latest successful builds (14 December 2026):
 
 - [Android APK build run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206847806) — artifact: `UUFS-Android-debug-APK`.
 - [Windows x64 build run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206850938) — artifact: `UUFS-Windows-x64`.
-- [Web validation run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206623178) — JavaScript syntax, JSON files and sitemap XML passed.
+- [Web validation run](https://github.com/afinrichu07afinrichu/UUFS-FORMATING-SYSTEM/actions/runs/49206961111) — JavaScript syntax, JSON files and sitemap XML passed.
 
 Artifacts are available from the GitHub Actions run page under **Artifacts** and expire according to GitHub's retention period.
 
