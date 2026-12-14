@@ -1,4 +1,4 @@
-name: Android Build and Release
+name: Android Build and Release Pipeline
 on:
   workflow_dispatch:
   push:
